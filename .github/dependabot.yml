@@ -4,7 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
-    # cspell:ignore kchaw Dzejkop
+    # cspell:ignore cooldown kchaw Dzejkop
+    cooldown:
+      default-days: 14
     assignees:
       - "kchaw2005"
       - "Dzejkop"
