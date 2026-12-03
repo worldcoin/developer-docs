@@ -27,6 +27,7 @@ onramps
 PAYG
 permissionlessly
 personhood
+Pimlico
 prêtes
 quotidiennes
 Recompensas
