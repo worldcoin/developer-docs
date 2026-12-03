@@ -131,8 +131,9 @@ and [identity stability rules](https://openid.net/specs/openid-connect-core-1_0.
   a fresh World proof. Only the passkey value asserts MFA.
 - **`auth_time`:** server verification time for the credential proof or passkey assertion, not
   the phone's exact proof-generation or biometric-check time. Browser-session reuse
-  preserves it and the original `acr` and `amr`; a new token's `iat` does not imply
-  a fresh proof.
+  preserves it and the original `amr`. If the account connected an Orb or Selfie Check
+  credential after that sign-in, `acr` can report that credential's class instead.
+  A new token's `iat` does not imply a fresh proof.
 
 Face Auth assurance trusts the official app's completion signal together with
 the verified proof. The server does not independently verify the selfie check.
@@ -174,8 +175,15 @@ Revoking an XAA access token revokes its delegation family.
 
 World IdP sessions expire after 180 days without authenticated browser activity.
 Activity renews that deadline; logout, revocation, account disablement, and
-requested reauthentication still apply. Session reuse preserves the original
-authentication context.
+requested reauthentication still apply. Session reuse preserves the session's
+original `auth_time` and `amr`.
+
+After a person connects an Orb or Selfie Check credential, every browser session
+of their account can satisfy requests for that credential's class, as a new passkey
+sign-in would. The ID token then reports that class in `acr`. When the session's own
+class meets the request, World IdP reports that class instead. Face Auth classes
+and `max_age` limits that the session's sign-in time doesn't meet still require a
+new proof.
 
 ## Store and match sub {#store-and-match-sub}
 
