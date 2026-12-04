@@ -59,10 +59,12 @@ registered method:
 | `private_key_jwt`                      | Send `client_id`, `client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, and `client_assertion` in the form body, without an Authorization header. |
 
 For `private_key_jwt`, register the public JWKS in the portal and keep the private
-key in your backend. The assertion is a compact RS256 JWT:
+key in your backend. The assertion is a compact JWT signed with RS256 or, for a
+post-quantum signature, ML-DSA-65 ([RFC 9964](https://www.rfc-editor.org/rfc/rfc9964.html)):
 
-- `kid` selects a registered RSA key (2048–8192 bits). It may be omitted when
-  exactly one key is registered.
+- `kid` selects a registered key: an RSA key (2048–8192 bits) for RS256, or an
+  `AKP` key with `alg` `ML-DSA-65`. It may be omitted when exactly one key is
+  registered.
 - `iss` and `sub` are both the client ID.
 - The single `aud` is `https://auth.world.org` or the exact endpoint being called.
 - Include `iat`, `exp` (at most one hour after `iat`), and a unique `jti` of at
