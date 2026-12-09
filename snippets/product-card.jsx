@@ -1,5 +1,3 @@
-import React from "react";
-
 export const ProductCard = ({ title, description, href, icon }) => {
   return (
     <a
