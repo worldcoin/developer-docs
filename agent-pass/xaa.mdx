@@ -27,6 +27,9 @@ this before integrating.
 
 Hosts may register through Client ID Metadata Documents (CIMD), using public
 clients or `private_key_jwt` client authentication.
+A metadata document whose `client_name` reads as World ID, under the
+[application name rule](/agent-pass/app-registration#register-your-application),
+fails as `invalid_client`.
 A host that uses device authorization must be confidential. A CIMD host that
 starts device authorization needs `private_key_jwt` and the device-code grant in
 its metadata. A host's login
