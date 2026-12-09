@@ -958,6 +958,10 @@
       "destination": "https://docs.toolsforhumanity.com/mini-apps"
     },
     {
+      "source": "/mini-apps/reference/credit-api",
+      "destination": "https://docs.toolsforhumanity.com/mini-apps"
+    },
+    {
       "source": "/mini-apps/:slug*",
       "destination": "https://docs.toolsforhumanity.com/mini-apps/:slug*"
     }
