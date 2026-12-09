@@ -1043,6 +1043,10 @@
     {
       "source": "/world-id/credentials/legacy-presets",
       "destination": "/world-id/idkit/credentials#other-legacy-presets"
+    },
+    {
+      "source": "/world-id/further-reading/protocol-internals",
+      "destination": "/world-id/concepts"
     }
   ],
   "api": {

@@ -29,8 +29,8 @@ opens it gets the session, so your agent opens it only in its own browser and ne
 With `world-id:notify`, your agent can send you a short message on your phone with
 `send_notification`, such as when a task finishes while you are away, or ask you to approve
 or deny something before it acts. It arrives in the World ID app on each phone where you are
-signed in with notifications turned on. Apple and Google deliver only a generic alert; the
-app fetches the message itself. Your answer goes only to the agent that asked, which reads it
+signed in with notifications turned on. The push carries the message and your agent's name,
+so Apple or Google delivers them and they can show on your lock screen. Your answer goes only to the agent that asked, which reads it
 with `get_notification_answer`. Messages are plain text and expire after 24 hours, questions
 when the agent chose (10 minutes by default, at most 24 hours), and revoking the connection
 stops new ones.
@@ -91,8 +91,8 @@ and explain when cancellation or an error leaves the action incomplete.
 
 ## Manage your connection {#manage-your-connection}
 
-Access tokens last at most one hour. Successful refreshes renew the connection's
-180-day inactivity deadline. Refresh tokens rotate; reusing a refresh token a
+Access tokens last at most one hour. Successful refreshes maintain the connection's
+180–181-day inactivity window. Refresh tokens rotate; reusing a refresh token a
 minute or more after it was consumed revokes the grant while its digest is retained
 (180 days after use). After cleanup, reuse is rejected without revoking the
 grant. API restarts do not erase grants.
