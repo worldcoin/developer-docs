@@ -66,8 +66,8 @@ and explain when cancellation or an error leaves the action incomplete.
 
 ## Manage your connection {#manage-your-connection}
 
-Access tokens last at most one hour. Successful refreshes renew the connection's
-180-day inactivity deadline. Refresh tokens rotate; reusing a refresh token a
+Access tokens last at most one hour. Successful refreshes maintain the connection's
+180–181-day inactivity window. Refresh tokens rotate; reusing a refresh token a
 minute or more after it was consumed revokes the grant while its digest is retained
 (180 days after use). After cleanup, reuse is rejected without revoking the
 grant. API restarts do not erase grants.
