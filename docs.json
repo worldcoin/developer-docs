@@ -571,7 +571,7 @@
     },
     {
       "source": "/mini-apps/virality/virality",
-      "destination": "/mini-apps/growth"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/growth"
     },
     {
       "source": "/test",
@@ -715,11 +715,11 @@
     },
     {
       "source": "/mini-apps/commands/wallet-auth-v1",
-      "destination": "/mini-apps/commands/wallet-auth"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/commands/wallet-auth"
     },
     {
       "source": "/mini-apps/commands/send-transaction-v1",
-      "destination": "/mini-apps/commands/send-transaction"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/commands/send-transaction"
     },
     {
       "source": "/reference/contracts",
@@ -747,43 +747,43 @@
     },
     {
       "source": "/use-cases",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/use-cases/customer-incentives",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/use-cases/defi-and-fintech",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/use-cases/events",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/use-cases/marketplaces",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/use-cases/nfts",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/use-cases/social-media",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/use-cases/token-airdrops",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/use-cases/voting",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/use-cases/wealth-distribution",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/world-id/id/incognito-actions",
@@ -815,11 +815,11 @@
     },
     {
       "source": "/mini-apps/virality/sharing",
-      "destination": "/mini-apps/growth"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/growth"
     },
     {
       "source": "/mini-apps/design/app-guidelines",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/world-id/reference/idkit",
@@ -899,7 +899,7 @@
     },
     {
       "source": "/mini-apps/reference/errors",
-      "destination": "/mini-apps/quick-start/installing"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/quick-start/installing"
     },
     {
       "source": "/world-id/further-reading/zero-knowledge-proofs",
@@ -915,23 +915,23 @@
     },
     {
       "source": "/mini-apps/authentication/wallet-auth",
-      "destination": "/mini-apps/commands/wallet-auth"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/commands/wallet-auth"
     },
     {
       "source": "/world-id/use-cases",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/world-id/use-cases/voting",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/world-id/use-cases/events",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/world-id/use-cases/nfts",
-      "destination": "/mini-apps/guidelines/app-guidelines"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/guidelines/app-guidelines"
     },
     {
       "source": "/world-id/quick-start/libraries",
@@ -939,11 +939,11 @@
     },
     {
       "source": "/mini-apps/more/minikit-v2",
-      "destination": "/mini-apps/migration/minikit-v2"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/migration/minikit-v2"
     },
     {
       "source": "/mini-apps/virality",
-      "destination": "/mini-apps/growth"
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/growth"
     },
     {
       "source": "/world-id/credentials/legacy-presets",
@@ -952,6 +952,14 @@
     {
       "source": "/world-id/further-reading/protocol-internals",
       "destination": "/world-id/concepts"
+    },
+    {
+      "source": "/mini-apps",
+      "destination": "https://docs.toolsforhumanity.com/mini-apps"
+    },
+    {
+      "source": "/mini-apps/:slug*",
+      "destination": "https://docs.toolsforhumanity.com/mini-apps/:slug*"
     }
   ],
   "api": {
