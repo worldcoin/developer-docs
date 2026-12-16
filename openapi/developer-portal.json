@@ -1876,7 +1876,8 @@
             "type": "string"
           },
           "proof": {
-            "type": "string"
+            "type": "string",
+            "description": "Zero-knowledge Proof (Groth16 backend). The Groth16 backend is deprecated."
           },
           "max_age": {
             "type": "integer",
@@ -1885,7 +1886,7 @@
           },
           "provekit_proof": {
             "type": "string",
-            "description": "Optional ProveKit (Noir) proof of the same statement, included by some World App versions. Opaque string of about 385 KB: forward it unchanged and don't parse it. When present, it is verified together with the Groth16 `proof`, and both must be valid. With it, the request body is about 390 KB, so check body-size limits on any route or proxy that forwards the proof."
+            "description": "ProveKit proof of the same statement. Opaque string of about 385 KB. It is verified together with the Groth16 `proof`, and both must be valid."
           }
         }
       },
