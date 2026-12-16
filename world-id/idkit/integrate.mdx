@@ -304,6 +304,11 @@ After the user completes the verification flow, IDKit returns one of the followi
 
 <IDKitResponse />
 
+World ID 3.0 (legacy) response items can include `provekit_proof`: a second proof of the same
+statement, generated with ProveKit (Noir). Only some World App versions send it, so expect
+responses both with and without the field. It is an opaque string of about 385 KB. Don't parse
+or modify it.
+
 # Step 5: Verify the proof in your backend
 
 After completion, send the returned payload to your backend and
@@ -312,6 +317,16 @@ forward it directly to `POST https://developer.world.org/api/v4/verify/{rp_id}`.
 <Note>
   Forward the IDKit result payload as-is. No field remapping is required.
 </Note>
+
+<Warning>
+  When a World ID 3.0 response item includes `provekit_proof`, forward it unchanged with the rest
+  of the item. The Developer Portal then verifies both the Groth16 proof and the ProveKit proof,
+  and both must be valid. Without the field, verification works as before.
+
+  The field makes request bodies about 390 KB. Check the body-size limit on your backend route
+  and any proxy in front of it. For example, Express `express.json()` (`body-parser`) defaults to
+  100 KB, and nginx `client_max_body_size` defaults to 1 MB.
+</Warning>
 
 ```typescript title="app/api/verify-proof/route.ts"
 import { NextResponse } from "next/server";

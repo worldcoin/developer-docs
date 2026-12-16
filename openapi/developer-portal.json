@@ -1127,7 +1127,8 @@
                         "nullifier": "0x2bf8406809dcefb1486dadc96c0a897db9bab002053054cf64272db512c6fbd8",
                         "proof": "0x1aa8b8f3b2d2de5ff452c0e1a83e29d6bf46fb83ef35dc5957121ff3d3698a1119090fb...",
                         "signal_hash": "0x00c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a4",
-                        "max_age": 304200
+                        "max_age": 304200,
+                        "provekit_proof": "…"
                       }
                     ],
                     "environment": "production"
@@ -1881,6 +1882,10 @@
             "type": "integer",
             "minimum": 3600,
             "maximum": 604800
+          },
+          "provekit_proof": {
+            "type": "string",
+            "description": "Optional ProveKit (Noir) proof of the same statement, included by some World App versions. Opaque string of about 385 KB: forward it unchanged and don't parse it. When present, it is verified together with the Groth16 `proof`, and both must be valid. With it, the request body is about 390 KB, so check body-size limits on any route or proxy that forwards the proof."
           }
         }
       },
