@@ -116,7 +116,8 @@
           {
             "group": "Protocol",
             "pages": [
-              "world-id/protocol/expiration"
+              "world-id/protocol/expiration",
+              "world-id/protocol/account-recovery"
             ]
           },
           {

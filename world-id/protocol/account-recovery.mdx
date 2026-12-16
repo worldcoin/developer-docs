@@ -1,0 +1,252 @@
+---
+title: "Account recovery"
+description: "How a World ID regains access after every authenticator is lost, who can approve a recovery, and what relying parties see."
+"og:image": "https://docs.world.org/images/docs/docs-meta.png"
+"twitter:image": "https://docs.world.org/images/docs/docs-meta.png"
+---
+
+<Note>
+  **At a glance**
+
+  - Recovery regains access to the same World ID after every authenticator is lost.
+  - It is opt-in. A World ID can set a recovery agent: a party that is allowed to approve a new authenticator for that World ID, and nothing else.
+  - The first recovery agent is the Proof of Human Recovery Agent. It approves a recovery only after the Orb takes images of the human's face and eyes and the iris code matches the one from their original Orb verification.
+  - Recovery restores the same World ID and the same Proof of Human, with the same expiration date. It does not restore a wallet or other Proofs.
+  - Changing a recovery agent has a 30-day safety window, so a stolen authenticator can't quietly replace it.
+</Note>
+
+<Note>
+  **Availability (December 2026).** Recovery agents in the World ID Registry and the Proof of Human Recovery Agent on World Chain are live. Recovery at an Orb is not switched on in production.
+</Note>
+
+**A note on words.** Proof, with a capital P, is what a human holds, such as Proof of Human. A proof, in lowercase, is the zero-knowledge proof created from a Proof when a relying party asks for one.
+
+## Purpose
+
+In World ID 4.0, each World ID is represented by an account in a public registry maintained on World Chain. The account lists the authenticators that are allowed to use it. This allows several authenticators, key rotation and, with recovery, access after a loss.
+
+In earlier versions of World ID, a World ID was a single secret, so losing the secret meant losing the World ID. Earlier versions are not recoverable. Each issuer decides how people with an earlier World ID get a new Proof.
+
+Recovery has one purpose: to regain control of the same World ID without making it easier for anyone else to take it. The [World ID 4.0 protocol specification](https://github.com/worldcoin/world-id-protocol/blob/main/docs/world-id-4-specs/README.md) defines recovery as a protocol feature, and each recovery agent specifies how it recovers.
+
+## Terms
+
+| Term | Meaning |
+| --- | --- |
+| World ID (4.0 account) | An account representing a World ID in the public World ID Registry on World Chain. |
+| Authenticator | An app or device that holds keys allowed to use a World ID, such as the World ID app. |
+| Recovery agent | A party set on a World ID that can approve a new authenticator if all of its authenticators are lost. It can't make proofs or act as the human. |
+| Proof of Human Recovery Agent | The first recovery agent. It approves a recovery after the iris code from an Orb matches the original sign-up. |
+| Safety window | The period after a recovery agent change during which the previous agent still decides. Currently 30 days. |
+| Relying party | An app or service that asks World ID for proofs. |
+| Nullifier | A one-time identifier, derived from the World ID, the relying party and the action, that lets a relying party enforce one action per human. |
+
+## Opting in
+
+Recovery works only for a World ID that opted in. Opting in has two parts:
+
+1. The registry records the Proof of Human Recovery Agent as the recovery agent of the World ID.
+2. The Proof of Human service keeps a private link between the original Orb sign-up and the World ID, so it knows which World ID to recover. This record holds no iris data.
+
+The World ID app registers the Proof of Human Recovery Agent automatically in the background for World ID 4.0 accounts, and it doesn't currently offer a setting to turn recovery off. Any authenticator that can manage the World ID can still change or remove the recovery agent in the registry.
+
+Before accepting a registration, the Proof of Human service checks the quality of the images from the original sign-up, for example how much of the iris was visible. This makes a later match more reliable. Very recent sign-ups skip the check, because quality data takes a few days to be processed.
+
+## Recovering at an Orb
+
+1. The human has lost every authenticator. On a new device, the World ID app creates new keys and starts **Recover at an Orb**.
+2. At an Orb, the Orb takes images of the face and eyes, as at sign-up. The app sends the verification data to the Proof of Human service. The iris code is split into encrypted shares, so no single server holds it.
+3. Three independent servers look for a match. Recovery continues only if there is exactly one match and all three servers agree.
+4. The service finds the World ID linked to that sign-up and checks that the Proof of Human Recovery Agent is still the recovery agent of that World ID.
+5. The service signs an approval for the new authenticator, with a key held in a secure key management service.
+6. The registry checks the signature, adds the new authenticator and revokes every old one. It also cancels any pending change to the recovery agent. The recovery is recorded on-chain.
+7. The app receives the existing Proof of Human and stores it. It shows **Account recovered**.
+
+A wallet and chats are not part of recovery. Only the World ID is restored.
+
+## Protections and limits
+
+### Protections
+
+- **Opt-in only.** Without a registered recovery agent, recovery at an Orb isn't available for that World ID.
+- **One match or nothing.** If the iris code matches zero records or more than one, recovery is refused.
+- **A narrow role.** The recovery agent can approve a new authenticator. It can't make proofs or act as the human.
+- **Old authenticators are cut off.** A recovery revokes every previous authenticator.
+- **A 30-day window on recovery agent changes.** See [Changing the recovery agent](#changing-the-recovery-agent).
+- **Rate limits.** Recovery requests are rate-limited, so repeated attempts can't overwhelm the system.
+- **Quality check at registration.** Images of poor quality are declined at registration, before they can cause a bad match later.
+- **A public trail.** Every recovery is recorded on-chain with no personal data.
+
+### Limits
+
+- **The iris code match is the only check in this first version.** There is no passcode or other second factor.
+- **Matching is statistical.** A wrong match is very unlikely but not impossible. That is why recovery covers the World ID only, and never a wallet or assets.
+- **Recovery depends on the iris code matching the original sign-up.** If the images from the original sign-up were of poor quality, or the eyes have changed significantly, recovery may not work.
+- **An agent change is final after 30 days.** If the recovery agent was changed to something else and the change wasn't reverted in time, the Proof of Human Recovery Agent can no longer recover that World ID.
+
+## Changing the recovery agent
+
+When a recovery agent is changed, two things happen at once:
+
+1. The new agent is recorded in the registry straight away.
+2. For the next 30 days, the previous agent is still the only one that can approve a recovery. Any authenticator that can manage the World ID can revert the change during this window.
+
+After 30 days, the new agent takes over. A recovery during the window undoes the change automatically. The [Simplified Optimistic Recovery Agent Update proposal](https://github.com/worldcoin/world-id-protocol/blob/main/docs/WIPs/wip-102.md) describes the design.
+
+**Why it exists.** If someone gets hold of one authenticator, they can't silently replace the recovery agent and lock the human out. There are 30 days to notice, and the previous agent keeps protecting the World ID in the meantime.
+
+Good to know:
+
+- Only one change can be in progress at a time. To change again, revert the current change or wait for the window to end.
+- 30 days is the current setting on the production registry. The registry owner can change it.
+
+## State after recovery
+
+| Item | After a recovery |
+| --- | --- |
+| World ID | Restored. It is the same account. |
+| Proof of Human | Returned as it was, with the same issue date and the same expiration date. Recovery is not a renewal. |
+| Other Proofs, such as Proof of Attributes and Proof of Presence | Not restored automatically. They are requested again from their issuers, under each issuer's rules. |
+| Previous authenticators | Revoked. They can no longer use the World ID. |
+| View of relying parties | Unchanged. It is the same World ID. |
+| Wallet, assets and chats | Not included. Recovery covers the World ID only. |
+
+## For relying parties
+
+**No changes needed.** A recovered World ID is the same World ID as before:
+
+- The same human gets the same nullifier for the same relying party and action, so one-per-human checks still hold. Recovery can't be used to claim twice.
+- Session identifiers keep working, because they belong to the World ID, not to an authenticator.
+- The Proof of Human keeps its original dates, so an `expires_at_min` threshold behaves as it did before the recovery.
+- Recovery does not extend a Proof. If it expires, renew it as described in [Expiration](/world-id/protocol/expiration).
+
+## Developer reference
+
+| Item | Detail |
+| --- | --- |
+| Network | World Chain (chain identifier 480) |
+| World ID Registry (production) | `0x0000000000aE079eB8a274cD51c0f44a9E4d67d4` |
+| Proof of Human Recovery Agent (production) | `0x00000000CBBA8Cb46C8CD414B62213F1B334fC59` |
+| Recover an account | `recoverAccount`, approved by the recovery agent's signature. Signatures from contracts are supported through Ethereum standard 1271. |
+| Change or revert the agent | `updateRecoveryAgent` and `revertRecoveryAgentUpdate` |
+| Read the effective agent | `getRecoveryAgent`, `getPreviousRecoveryAgentUpdate`, `getRecoveryAgentUpdateCooldown` |
+
+In code, the Rust `world-id-core` authenticator exposes `update_recovery_agent` and `revert_recovery_agent_update`. WalletKit's `RecoveryBindingManager` registers, removes and reads the Proof of Human Recovery Agent binding.
+
+## Examples
+
+### Example 1: Lost authenticator
+
+Alice has a World ID 4.0 and no backup. Their World ID has the Proof of Human Recovery Agent registered. On a new phone, Alice chooses **Recover at an Orb**, and the Orb takes images of their face and eyes. Exactly one record matches. The registry approves the new phone and revokes the old one. Alice gets back the same World ID and the same Proof of Human, which still expires on its original date. The wallet is not part of the recovery.
+
+### Example 2: No recovery agent
+
+Bob created a World ID with an authenticator that never set a recovery agent, and later lost every authenticator. At an Orb, the Proof of Human service finds no registered Proof of Human Recovery Agent for Bob's World ID, so recovery at an Orb isn't available. Bob can create a new World ID. It starts without Proofs, and each issuer decides how Bob gets new ones.
+
+### Example 3: Stolen phone
+
+A thief uses Carol's unlocked phone to change Carol's recovery agent to one the thief controls. The registry records the new agent, but for 30 days Carol's original agent is still the only one that can approve a recovery. Carol recovers at an Orb within the window. The recovery succeeds, revokes the thief's access and undoes the agent change. Had Carol waited past 30 days, the change would have been final.
+
+### Example 4: Proof near expiration
+
+Dan recovers their World ID two months before their Proof of Human expires. Recovery returns the same Proof with the same expiration date, so Dan renews it separately, as described in [Expiration](/world-id/protocol/expiration).
+
+### Example 5: Relying party
+
+Eli's app gives one reward per human. A human who recovered a World ID gets the same nullifier as before, so the app recognizes the same human and can't hand out a second reward. Eli didn't have to change anything.
+
+## Workflows
+
+### Workflow 1: Overview
+
+```mermaid
+flowchart LR
+    A["Create a World ID 4.0"] --> B["Recovery agent registered<br/>(Proof of Human Recovery Agent in the World ID app)"]
+    B --> C["Everyday use"]
+    C --> D{"All authenticators<br/>lost?"}
+    D -- No --> C
+    D -- Yes --> E["Go to an Orb"]
+    E --> F{"Agent registered and<br/>exactly one iris code match?"}
+    F -- Yes --> G["Same World ID<br/>New authenticator approved<br/>Old authenticators revoked"]
+    F -- No --> H["Cannot recover<br/>Create a new World ID"]
+    G --> C
+```
+
+### Workflow 2: Opting in
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as World ID app
+    participant Service as Proof of Human service
+    participant Quality as Image quality check
+    participant Registry as World ID Registry
+    App->>Service: Ask to register the Proof of Human Recovery Agent (signed by the authenticator)
+    alt Original sign-up is more than a few days old
+        Service->>Quality: Are the images good enough for matching?
+        Quality-->>Service: Yes or no
+    else Recent sign-up
+        Service->>Service: Skip the check (quality data not ready yet)
+    end
+    alt Not good enough
+        Service-->>App: Declined
+    else Good enough
+        Service->>Service: Link the sign-up to the World ID (no iris data)
+        Service->>Registry: Set the recovery agent on the World ID
+        Service-->>App: Registered
+    end
+```
+
+### Workflow 3: Recovering at an Orb
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Human
+    participant App as World ID app on a new phone
+    participant Orb
+    participant Service as Proof of Human service
+    participant Matching as Iris matching servers
+    participant Registry as World ID Registry
+    Human->>App: Choose Recover at an Orb
+    App->>App: Create new keys on this device
+    Human->>Orb: Look into the Orb
+    Orb-->>App: Images of the face and eyes, as verification data
+    App->>Service: Send the verification data and the new public key
+    Service->>Matching: Look for a match
+    Matching-->>Service: Exactly one match, all servers agree
+    Service->>Service: Find the World ID and check the agent is the Proof of Human Recovery Agent
+    Service->>Service: Sign an approval for the new authenticator
+    Service->>Registry: Submit the recovery with the signature
+    Registry->>Registry: Verify the signature, add the new authenticator, revoke the old ones
+    Registry-->>Service: Recovered
+    Service-->>App: The existing Proof of Human
+    App-->>Human: Account recovered
+```
+
+### Workflow 4: Changing the recovery agent
+
+```mermaid
+stateDiagram-v2
+    state "Agent A is the recovery agent" as A
+    state "Safety window of 30 days. B is recorded but A still approves recoveries" as W
+    state "Agent B is the recovery agent" as B
+    [*] --> A
+    A --> W: The agent is changed to B
+    W --> A: The change is reverted
+    W --> A: A recovery at an Orb undoes the change
+    W --> B: 30 days pass
+```
+
+### Workflow 5: Recovery eligibility
+
+```mermaid
+flowchart TD
+    S["All authenticators lost"] --> Q1{"Is the World ID a<br/>World ID 4.0 account?"}
+    Q1 -- No --> N1["No account to recover.<br/>Create a World ID 4.0"]
+    Q1 -- Yes --> Q2{"Is the Proof of Human Recovery Agent<br/>the recovery agent?"}
+    Q2 -- No --> N2["Recovery at an Orb is not available<br/>for this World ID"]
+    Q2 -- Yes --> Q3{"Does the iris code match exactly<br/>one existing record?"}
+    Q3 -- No --> N3["Recovery is refused"]
+    Q3 -- Yes --> OK["Recovered: same World ID,<br/>same Proof, new authenticator"]
+```
