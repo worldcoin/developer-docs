@@ -114,6 +114,12 @@
             ]
           },
           {
+            "group": "Protocol",
+            "pages": [
+              "world-id/protocol/expiration"
+            ]
+          },
+          {
             "group": "Migration",
             "pages": [
               "world-id/4-0-migration",
