@@ -6,10 +6,8 @@
  * DeveloperStories component (same stories, same YouTube ids).
  * Mintlify-safe: single exported component, no top-level helpers.
  */
-import { useState } from "react";
-
 export const DeveloperStories = ({ title, subtitle, items = [] }) => {
-  const [playing, setPlaying] = useState(null);
+  const [playing, setPlaying] = React.useState(null);
 
   // Mintlify's MDX runtime does not forward React refs to snippet elements,
   // so locate the track from the clicked arrow instead of a ref.
