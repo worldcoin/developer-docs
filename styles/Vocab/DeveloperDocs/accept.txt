@@ -1,5 +1,7 @@
+Blocknative
 Blockscout
 bytestring
+Chainlink
 contractname
 deeplink
 defi
@@ -7,6 +9,7 @@ delegatecall
 diarias
 Disponibles
 están
+Etherscan
 fintech
 Holdstation
 idkit
@@ -23,11 +26,14 @@ miniapp
 miniapps
 minikit
 mistico
+onchain
 onramps
 PAYG
 permissionlessly
 personhood
+Pimlico
 prêtes
+Pyth
 quotidiennes
 Recompensas
 Récompenses
@@ -36,6 +42,8 @@ Sauton
 SIWE
 sont
 spammy
+Subgraphs
+Superbridge
 superchain
 tamperable
 thirdweb
@@ -47,6 +55,7 @@ worldapp
 worldchain
 worldcoin
 Worldscan
+Zerion
 blockchain
 Duolingo’s
 webview
