@@ -315,7 +315,9 @@ forward it directly to `POST https://developer.world.org/api/v4/verify/{rp_id}`.
   Forward the IDKit result payload as-is. No field remapping is required.
 </Note>
 
-<Warning>With the introduction of `provekit_proof`, ensure your request bodies allow about ~390Kb, as ProveKit proofs are larger than previous Groth16 versions.
+<Warning>
+  With the introduction of `provekit_proof`, ensure your request bodies allow about 390 KB, as
+  ProveKit proofs are larger than previous Groth16 versions.
 </Warning>
 
 ```typescript title="app/api/verify-proof/route.ts"
