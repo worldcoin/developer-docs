@@ -36,6 +36,13 @@ environment's operator for help.
    Client secrets start with `worldidp_client_secret_`, so secret scanners can
    flag leaked ones.
 
+Your application's name can't read as World ID. The check ignores case, width,
+accents, spaces, and punctuation, and reads lookalikes as the letters they
+resemble, such as 0 for o, I for l, and Cyrillic о for o. It refuses any name
+that then contains `worldid`, such as "World ID Partner" or "W0rld ID". Creating
+or renaming a client with such a name returns `invalid_request` with a `name`
+detail. A name saved before this rule stays valid while it is unchanged.
+
 World ID authentication with `openid` requires a client registered through the portal.
 [Agent hosts that use XAA](/agent-pass/xaa) may instead use public or confidential CIMD
 registration. OIDC dynamic client registration (DCR) is not supported.
