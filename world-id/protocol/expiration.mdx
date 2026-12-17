@@ -1,0 +1,212 @@
+---
+title: "Expiration"
+description: "How World ID Proofs expire, who sets the expiration, and how relying parties can require a minimum remaining validity."
+"og:image": "https://docs.world.org/images/docs/docs-meta.png"
+"twitter:image": "https://docs.world.org/images/docs/docs-meta.png"
+---
+
+<Note>
+  **At a glance**
+
+  - World ID Proofs can expire. A person's World ID does not.
+  - The issuer of a Proof sets how long it lasts.
+  - An expired Proof can't be used to create new proofs.
+  - Relying parties can require a Proof to stay valid for a minimum time with `expires_at_min`.
+  - Relying parties never see the real expiration date. They only learn that it is later than the minimum they asked for.
+</Note>
+
+**A note on words.** Proof, with a capital P, is what a human holds, such as Proof of Human. A proof, in lowercase, is the zero-knowledge proof created from a Proof when a relying party asks for one. In the protocol and in code, the signed object an issuer gives out is called a credential, which is why field and type names use that word.
+
+## Terms
+
+| Term | Meaning |
+| --- | --- |
+| Relying party | An app or service that asks World ID for a proof. |
+| Issuer | The party responsible for issuing a World ID Proof, such as Proof of Human. |
+| Authenticator | An app or device that holds someone's keys and Proofs and creates proofs for them, such as the World ID app. |
+| `genesis_issued_at` | When the holder first received this Proof. It stays the same through renewals. |
+| `expires_at` | When this Proof stops being valid, as a Unix timestamp in seconds. |
+| Issuance | The first time an issuer gives someone a Proof. |
+| Renewal | Updating a Proof with a new expiration date, starting from one that is still valid or already expired. Think of renewing a passport. |
+| Re-issuance | Getting a copy of a Proof you already had, with the same expiration date. This covers cases like losing a phone. |
+
+Both dates live inside the Proof and stay private. Relying parties can only set thresholds: `genesis_issued_at_min` and `expires_at_min`.
+
+## Why Proofs expire
+
+- **Uniqueness with an end date.** While a Proof of Human is valid, the same human can't get another one for a different World ID. That is what gives relying parties sybil resistance. It also ties a human to one World ID, so expiration limits how long that tie lasts.
+- **Clear guarantees for relying parties.** A relying party chooses how long a Proof must stay valid for the protection it needs. See [For Relying Parties](#for-relying-parties) below.
+- **Fresh checks.** Some Proofs depend on a check that ages, such as a face match. Expiration makes sure those checks are repeated regularly.
+- **Less data over time.** While a Proof is active, an issuer may need to keep some information about it, for example to prevent fraud or for audits. Expiration gives issuers a natural point after which they no longer need to.
+
+## Who sets the expiration
+
+The expiration of a Proof is set by its issuer, not by the World ID protocol. Issuers can change their settings, so relying parties should not hard-code durations. Each Proof's page lists its current validity period and renewal rules:
+
+- [Proof of Human](/world-id/credentials/1)
+- [Proof of Attributes](/world-id/credentials/9303)
+- [Proof of Presence](/world-id/credentials/11)
+
+## For Relying Parties
+
+### Defaults
+
+If a relying party sets nothing, the proof only shows that the Proof is not expired at the time of the request. Technically, `expires_at_min` defaults to the request's `created_at` time.
+
+### Setting a minimum
+
+A relying party can require a Proof to stay valid for a minimum period. To do this, set `expires_at_min` (a Unix timestamp in seconds) on the [request item](https://docs.rs/world-id-primitives/latest/world_id_primitives/request/struct.RequestItem.html) for that Proof. The proof then guarantees that the Proof's `expires_at` is **strictly later than** `expires_at_min`.
+
+```javascript
+// Illustrative pseudocode for one request item
+{
+  issuer_schema_id: 1,                                  // Proof of Human
+  expires_at_min: nowInSeconds() + ONE_YEAR_IN_SECONDS  // must stay valid for more than one more year
+}
+```
+
+This matters most for sybil resistance. Suppose a benefit can be claimed once per year by each human. If the relying party requires a Proof of Human that stays valid for more than one year, the same human can't get a second Proof of Human for a different World ID within that year.
+
+There is a trade-off, and it is the relying party's decision:
+
+| If a relying party chooses | It gets | It pays |
+| --- | --- | --- |
+| A shorter minimum, or the default | More humans can satisfy the request right away | A shorter period of sybil resistance |
+| A longer minimum | A longer period of sybil resistance | More humans must renew their Proof first |
+
+Relying parties should understand the issuer's expiration policy so that their request can be fulfilled.
+
+<Warning>
+  Relying parties should not ask for the full validity period. A Proof never has its entire validity left, and the rule is strict ("later than"). With the current three-year setting for Proof of Human, requiring it to stay valid for three more years can never be satisfied. Choose a smaller value, such as one or two years.
+</Warning>
+
+A few starting points:
+
+| Use case | Suggested `expires_at_min` |
+| --- | --- |
+| Sign-in or a one-off check | Leave unset (default) |
+| A benefit claimed once every six months | About 180 days from now |
+| A benefit claimed once a year | About one year from now |
+
+### Verifying the proof
+
+- Pass the `expires_at_min` from the response to the verifier unchanged. It is a public input of the proof, and the protocol libraries reject a response that doesn't match the request.
+- The on-chain verifier also rejects an `expires_at_min` that is more than five hours in the past, with the error `ExpirationTooOld`. Without this rule, an old lower bound would turn the check into "was this Proof valid at some point?". If it happens, request a new proof.
+
+### Keeping verification current
+
+- Record when a human was verified and the `expires_at_min` the relying party required, not just a permanent "verified" flag.
+- Ask again after a sensible period, such as once a year. Relying parties never see the real expiration date, so re-verifying is how they stay current.
+- For ongoing checks, use [session proofs](/world-id/idkit/session-proofs).
+
+## For end users
+
+- **Accounts.** A World ID account does not expire. Only the Proofs attached to it do.
+- **Authenticators track expiration.** An authenticator built with WalletKit stores each Proof with its expiration and flags expired ones. Expired Proofs can't be used to create proofs. Whether to delete an expired Proof, and when, is up to the authenticator provider.
+- **Checking Proof validity before verification.** WalletKit can check whether stored Proofs satisfy a request, including `expires_at_min`. A human then sees "renew your Proof" instead of a failure.
+- **Privacy.** Relying parties only learn that a Proof expires after their threshold. They never see the real date.
+
+## Examples
+
+The dates and durations below are illustrative. Each Proof's page has the current values.
+
+### Example 1: A yearly reward
+
+A rewards app gives each human one reward per year. It requires a Proof of Human that stays valid for more than one more year (`expires_at_min` = now + one year). The request is made in October 2026, so the Proof must expire after October 2027.
+
+- **Alice** received a Proof of Human in March 2026. It expires around March 2029, which is later than October 2027, so the proof works.
+- **Bob** received a Proof of Human in January 2024. It expires around January 2027, which is **earlier** than October 2027, so Bob's authenticator can't build the proof. Bob renews. The new expiration date is around October 2029, and the proof now works.
+
+Bob's earlier Proof was still valid. It was just too short for what the relying party asked.
+
+### Example 2: Sign-in with the default
+
+A community app only needs to know that a human has a valid Proof of Human right now. It does not set `expires_at_min`.
+
+- **Carol's** Proof expires next month. The proof works today, because the Proof has not expired.
+- **Dan's** Proof expired last week. Dan can't create a proof until they renew. Nothing is wrong with Dan's World ID. Only the Proof expired.
+
+### Example 3: A passport
+
+- **Erin** adds a passport in October 2026. It expires on 14 August 2031, so the Proof of Attributes expires on the last day of August 2031. It can't be renewed. In 2031, Erin adds the new passport as a new Proof.
+- **Frank** adds a passport that is valid until 2040. The Proof is capped at 10 years, so it expires around October 2036.
+
+### Example 4: Proof of Presence
+
+**Grace** gets a Proof of Presence in late October 2026. It is valid for 90 days, until around late January 2027. After that, Grace takes a new selfie and gets an updated Proof with a new expiration date.
+
+## Workflows
+
+### Workflow 1: The life of a Proof of Human
+
+```mermaid
+flowchart LR
+    A["Proof of Human issued, valid for three years"] --> B{"Time passes"}
+    B -->|"Renew at any time"| C["Renewal: new expiration date, three years from the renewal date"]
+    C --> B
+    B -->|"No renewal"| D["Proof expires"]
+    D --> E["It can no longer be used to create proofs"]
+```
+
+### Workflow 2: A timeline with a renewal
+
+Alice receives a Proof of Human in March 2026 and renews in October 2027. The new expiration date is three years after the **renewal date** (October 2030), not three years after the old expiration date (March 2032). Alice's `genesis_issued_at` stays March 2026.
+
+```mermaid
+gantt
+    title Alice's Proof of Human
+    dateFormat YYYY-MM
+    axisFormat %b %Y
+    section First period
+    Valid until it is renewed :done, c1, 2026-03, 2027-10
+    section After renewal
+    New three-year period :active, c2, 2027-10, 2030-10
+```
+
+### Workflow 3: A proof request, step by step
+
+```mermaid
+sequenceDiagram
+    participant Party as Relying party
+    participant Authenticator
+    participant Verifier
+    Party->>Authenticator: Proof request: Proof of Human, valid beyond date X
+    Authenticator->>Authenticator: Find a Proof that is not expired and expires after X
+    Authenticator->>Authenticator: Create a zero-knowledge proof (shows the expiration is after X, hides the real date)
+    Authenticator->>Party: Proof and X
+    Party->>Verifier: Verify the proof and X
+    Verifier->>Verifier: Check the proof, and check that X is not too old
+    Verifier-->>Party: Valid
+```
+
+### Workflow 4: The Proof is too short, so the human renews
+
+This is Bob's story from Example 1.
+
+```mermaid
+sequenceDiagram
+    actor Bob
+    participant Authenticator
+    participant App as Rewards app
+    participant Issuer as Proof of Human issuer
+    App->>Authenticator: Needs a Proof of Human valid for more than one more year
+    Authenticator->>Authenticator: Bob's Proof ends in three months, which is too short
+    Authenticator->>Bob: Your Proof is too close to expiration. Renew to continue.
+    Bob->>Authenticator: Renew
+    Authenticator->>Issuer: Renewal request for the same World ID
+    Issuer-->>Authenticator: Updated Proof, valid for three years
+    Authenticator->>App: Proof that the expiration is after the requested date
+```
+
+### Workflow 5: Choosing `expires_at_min`
+
+```mermaid
+flowchart TD
+    A{"Does the Relying Party limit a benefit to once per period?"} -->|"No"| B["Leave expires_at_min unset. The Proof only needs to be valid right now"]
+    A -->|"Yes"| C["Set expires_at_min to now plus that period"]
+    C --> D{"Is the period shorter than the full validity?"}
+    D -->|"Yes"| E["Good. Most humans can satisfy it, and some will renew first"]
+    D -->|"No"| F["Choose a shorter period. The full validity can never be satisfied"]
+    B --> G["Re-verify periodically, for example once a year"]
+    E --> G
+```
