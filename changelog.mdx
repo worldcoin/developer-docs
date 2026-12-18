@@ -1,0 +1,10 @@
+---
+title: "Changelog"
+description: "Weekly product updates for World ID, Mini Apps, World Chain, and the World developer tools."
+---
+
+<Update label="December 18, 2026" description="Week of December 11">
+  ## Updates
+
+  - **ProveKit proofs in World ID 3.0 responses:** World ID 3.0 (legacy) response items from recent World App versions now include `provekit_proof`, a second proof of the same statement generated with the ProveKit backend. Expect responses both with and without the field, and forward it unchanged to the verify endpoint. The field is about 385 KB, so make sure your backend route and any proxy in front of it accept request bodies of about 390 KB. See [Verify the proof in your backend](/world-id/idkit/integrate#step-5-verify-the-proof-in-your-backend).
+</Update>
