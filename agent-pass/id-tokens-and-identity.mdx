@@ -64,7 +64,8 @@ messages and tool results.
 
 ## Decoded ID token {#decoded-id-token}
 
-World IdP signs ID tokens with RS256; `kid` selects a key from
+World IdP signs ID tokens with RS256 unless your client chooses
+[post-quantum ID tokens](#post-quantum-id-tokens); `kid` selects a key from
 [discovery's `jwks_uri`](https://auth.world.org/.well-known/openid-configuration). Use an OIDC library for [ID token validation](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation).
 This illustrative browser response includes the requested nonce:
 
@@ -82,6 +83,24 @@ This illustrative browser response includes the requested nonce:
   "nonce": "<nonce-from-your-request>"
 }
 ```
+
+## Post-quantum ID tokens {#post-quantum-id-tokens}
+
+Your client can choose ML-DSA-65 ID tokens, a post-quantum signature defined by
+[RFC 9964](https://www.rfc-editor.org/rfc/rfc9964.html). Set
+`id_token_signed_response_alg` to `ML-DSA-65` with **ID token signature** in the
+portal's client settings, or in your client metadata document. RS256 remains the
+default. Discovery lists `ML-DSA-65` in `id_token_signing_alg_values_supported`,
+and `jwks_uri` includes its `AKP` key.
+
+Before you switch, confirm that your JWT library verifies ML-DSA-65 with `AKP`
+keys. After you switch:
+
+- Accept only ML-DSA-65 for your client. The token header names its algorithm,
+  so a client that still accepts RS256 also accepts an RS256 token forged once
+  RSA can be broken.
+- Expect a signature of about 4.4 KB once encoded. Keep ID tokens out of cookies
+  and URLs.
 
 ## Claim reference {#claim-reference}
 
