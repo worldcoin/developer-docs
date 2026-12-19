@@ -44,9 +44,8 @@ production or sandbox environment. Before authorizing, confirm that the current
 session lists the developer MCP server at `https://auth.world.org/mcp/developer`.
 Call `list_idp_guides` to check the connection; it requires no authorization.
 
-The commands below use this page's environment. For sandbox, replace
-`world-id-developer` with `world-id-developer-sandbox` in every command. When
-switching environments, use both the matching name and URL from the table.
+Each command below has a production line and a sandbox line. Run the line for
+your environment.
 
 ### Codex CLI {#codex-cli}
 
@@ -54,13 +53,15 @@ Run `codex mcp list` in the environment where your coding session runs. If the
 developer endpoint is already configured, use its existing name. Otherwise add it:
 
 ```sh
-codex mcp add world-id-developer --url https://auth.world.org/mcp/developer
+codex mcp add world-id-developer --url https://auth.world.org/mcp/developer                  # Production
+codex mcp add world-id-developer-sandbox --url https://sandbox.auth.world.org/mcp/developer  # Sandbox
 ```
 
 For app management, authorize only the developer scope:
 
 ```sh
-codex mcp login world-id-developer --scopes developer-portal:manage
+codex mcp login world-id-developer --scopes developer-portal:manage          # Production
+codex mcp login world-id-developer-sandbox --scopes developer-portal:manage  # Sandbox
 ```
 
 ### Claude Code {#claude-code}
@@ -68,7 +69,8 @@ codex mcp login world-id-developer --scopes developer-portal:manage
 Run `claude mcp list` to check for an existing connection. If it is missing, add it:
 
 ```sh
-claude mcp add --transport http --scope user world-id-developer https://auth.world.org/mcp/developer
+claude mcp add --transport http --scope user world-id-developer https://auth.world.org/mcp/developer                  # Production
+claude mcp add --transport http --scope user world-id-developer-sandbox https://sandbox.auth.world.org/mcp/developer  # Sandbox
 ```
 
 For app management, start Claude Code and run `/mcp`. Select the configured
