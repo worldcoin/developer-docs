@@ -34,14 +34,14 @@ Semi-cold states](/world-id/idkit/verification-flows) as the rest of World ID:
   happens inline within Hot, same as [Verification Flows](/world-id/idkit/verification-flows)
   describes.)
 - **Cold** — a new user with no World ID app: the full funnel, including install,
-  account creation, date of birth, invite code (iOS), enrollment, and Selfie Check.
+  account creation, date of birth, enrollment, and Selfie Check.
 - **Semi-cold** — an existing user without World ID on this device: reinstall and
   account recovery, then Selfie Check.
 
 | Entry surface | State | What it exercises |
 | --- | --- | --- |
 | Native app | Hot | Same-device: validated user presents a face credential; deep link into World ID and back. |
-| Native app | Cold | Install → create account → add date of birth → redeem invite code → enroll → complete Selfie Check. |
+| Native app | Cold | Install → create account → add date of birth → enroll → complete Selfie Check. |
 | Native app | Semi-cold | Existing user reinstalls and recovers their account on a fresh device, then completes Selfie Check. |
 | Web app | Hot | Cross-device: start on web, complete on phone via QR scan, proof returns to the web session. |
 | Web app | Cold | Same cold funnel, cross-device via QR; proof returns to the originating web session. |
@@ -54,13 +54,9 @@ Semi-cold states](/world-id/idkit/verification-flows) as the rest of World ID:
   testing programs gate access, app-store acquisition can differ from a public
   production listing — see
   [How to get access](/world-id/sandbox/sandbox-access#things-to-know).
-- **iOS Semi-cold is currently limited.** The reinstall/login journey reliably works on
-  Android today. On iOS, if the user taps "Sign in" instead of "Sign up" mid-flow,
-  there's no path to add the invite code — they have to restart from a fresh QR or deep
-  link. Expect iOS Semi-cold to behave differently from Android until this is closed.
-- **Invite-code handling in the Cold flow differs by platform.** Confirm how invite
-  codes are presented and redeemed on the platform you're targeting — see
-  [invite-code mode](/world-id/idkit/verification-flows#with-invite-code-mode).
+- **On iOS, test returning to your app after installation.** After creating or
+  recovering an account, the user needs to open the verification link or scan the
+  QR code again. See [verification flows on iOS](/world-id/idkit/verification-flows#ios).
 
 ## Next step
 
