@@ -1058,6 +1058,10 @@
     {
       "source": "/world-id/further-reading/protocol-internals",
       "destination": "/world-id/concepts"
+    },
+    {
+      "source": "/api-reference/send-notification",
+      "destination": "/api-reference/developer-portal/send-notification"
     }
   ],
   "api": {
