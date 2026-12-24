@@ -7,7 +7,7 @@ description: "Send one or more World Chain transactions using the unified MiniKi
 
 **Breaking Changes in MiniKit v2**: 
 - SignatureTransfer is no longer supported. Please use Allowance Transfers documented below.
-- Standard ERC-20 `approve()` calls now work in mini apps. Approval will be automatically revoked after the transaction.
+- MiniKit v2 supports standard ERC-20 `approve()` calls. [Send the approval and the contract call in one request](/mini-apps/migration/web-to-miniapp#5-bundle-approve-+-contract-calls).
 
 ## Permit2 Allowance Transfers (Recommended)
 
@@ -262,6 +262,8 @@ Before your mini app can send transactions, you must allowlist the contracts and
 </Warning>
 
 ## Preview
+
+World App uses a simulation to give users a best-effort estimate of what they might send or receive. The final result may differ. [Check the user operation receipt](#confirming-the-user-operation) before treating a transaction as successful.
 
 <div className="grid justify-items-center text-center">
   <video className="m-auto" width="300" autoPlay muted loop playsInline>
