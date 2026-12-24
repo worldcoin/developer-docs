@@ -977,7 +977,7 @@
     },
     {
       "source": "/world-id/idkit/invite-code",
-      "destination": "/world-id/idkit/verification-flows#with-invite-code-mode"
+      "destination": "/world-id/idkit/verification-flows#ios"
     },
     {
       "source": "/world-id/credentials/presets",

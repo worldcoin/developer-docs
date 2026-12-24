@@ -27,11 +27,10 @@ yarn add @worldcoin/idkit-core
 ## Entry points
 
 - `IDKit.request(config)` for uniqueness proofs
-- `IDKit.requestWithInviteCode(config)` for invite-code mode
 - `proofOfHuman`, `passport`, `selfieCheck`, and `identityCheck` for current presets
 - `orbLegacy`, `secureDocumentLegacy`, `documentLegacy`, and `deviceLegacy` for legacy presets
 
-Each entry point returns a builder. Finalize it with `.preset(...)`.
+`IDKit.request(config)` returns a builder. Finalize it with `.preset(...)`.
 
 ## Request config
 
@@ -107,7 +106,7 @@ if (!completion.success) {
 
 ## Debug report
 
-Both `IDKitRequest` and `IDKitInviteCodeRequest` expose `getDebugReport(): IDKitDebugReport` with diagnostics for the latest request state.
+`IDKitRequest` exposes `getDebugReport(): IDKitDebugReport` with diagnostics for the latest request state.
 
 ```ts
 import type { IDKitDebugReport } from "@worldcoin/idkit-core";
@@ -124,65 +123,6 @@ if (!completion.success) {
 <Note>
   `setDebug(true)` (or `window.IDKIT_DEBUG = true`) and `isDebug()` toggle verbose `console.debug` logging. This is separate from `getDebugReport()`, which works regardless.
 </Note>
-
-## Invite-code mode
-
-Use `IDKit.requestWithInviteCode(config)` to open a landing page that displays both an invite code and a QR code. Validation, the returned `Status` shape, and the poll loop are identical to `IDKit.request`. See [Invite-code mode](/world-id/idkit/verification-flows#with-invite-code-mode) for when to use it.
-
-```ts
-import { IDKit, proofOfHuman } from "@worldcoin/idkit-core";
-
-const request = await IDKit.requestWithInviteCode({
-  app_id: "app_xxxxx",
-  action: "my-action",
-  rp_context,
-  allow_legacy_proofs: true,
-}).preset(proofOfHuman({ signal: "user-123" }));
-
-const connectorURI = request.connectorURI; // URL with &c=<code>&a=<app_id>
-const expiresAt = request.expiresAt;       // Unix seconds
-const completion = await request.pollUntilCompletion();
-```
-
-`IDKitInviteCodeRequest` exposes:
-
-- `connectorURI`
-- `expiresAt`
-- `requestId`
-- `pollOnce()`
-- `pollUntilCompletion({ pollInterval, timeout })`
-- `getDebugReport()`
-
-### Migrating from QR / connect-URL
-
-```ts
-// Before — QR / connect-URL flow
-const request = await IDKit.request({
-  app_id: "app_xxxxx",
-  action: "my-action",
-  rp_context,
-  allow_legacy_proofs: true,
-}).preset(orbLegacy({ signal: "user-123" }));
-
-const connectorURI = request.connectorURI;   // render as QR
-const completion = await request.pollUntilCompletion();
-```
-
-```ts
-// After — invite-code mode
-const request = await IDKit.requestWithInviteCode({
-  app_id: "app_xxxxx",
-  action: "my-action",
-  rp_context,
-  allow_legacy_proofs: true,
-}).preset(proofOfHuman({ signal: "user-123" }));
-
-const connectorURI = request.connectorURI;   // display to user (URL with code embedded)
-const expiresAt = request.expiresAt;         // drive a countdown
-const completion = await request.pollUntilCompletion();
-```
-
-The config object is unchanged. The `connectorURI` now includes `&c=<code>&a=<app_id>` params; use it alongside `expiresAt` in your UI. Polling, proof verification, and nullifier storage stay the same.
 
 ## Server-side helpers
 
