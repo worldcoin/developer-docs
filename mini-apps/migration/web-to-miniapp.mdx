@@ -81,7 +81,9 @@ Existing `writeContract` / `readContract` calls work unchanged.
 
 ## 5. Bundle Approve + Contract Calls
 
-Use one `sendTransaction` request for both calls. Approve only the amount you need, then call the contract.
+World App resets the allowance in this example to zero at the end of the transaction. If you send `approve()` separately, `transferFrom()` will fail in the next transaction.
+
+Send `approve()` and `swap()` in one `sendTransaction` request. Approve only the amount you need.
 
 ```tsx
 import { MiniKit } from "@worldcoin/minikit-js";
