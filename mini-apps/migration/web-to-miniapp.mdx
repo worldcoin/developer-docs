@@ -81,9 +81,9 @@ Existing `writeContract` / `readContract` calls work unchanged.
 
 ## 5. Bundle Approve + Contract Calls
 
-World App resets approvals to 0 after each transaction. A separate `approve()` tx followed by `transferFrom()` in the next tx will fail.
+World App resets the allowance in this example to zero at the end of the transaction. If you send `approve()` separately, `transferFrom()` will fail in the next transaction.
 
-Bundle them in one call:
+Send `approve()` and `swap()` in one `sendTransaction` request. Approve only the amount you need.
 
 ```tsx
 import { MiniKit } from "@worldcoin/minikit-js";
@@ -149,7 +149,7 @@ Non-whitelisted contracts are blocked with `invalid_contract`.
 | Issue | Symptom | Fix |
 |---|---|---|
 | SSR hydration mismatch | Clicks do nothing | `dynamic(..., { ssr: false })` |
-| Approval reset after tx | `transferFrom` reverts | Bundle approve + call in one `sendTransaction` |
+| Separate transactions | `transferFrom` reverts | Send both calls in one `sendTransaction` request |
 | `userOpHash` not a tx hash | `waitForTransactionReceipt` times out | Use `useUserOperationReceipt` from `@worldcoin/minikit-react` |
 | Missing contract whitelist | `invalid_contract` error | Add to Developer Portal |
 
