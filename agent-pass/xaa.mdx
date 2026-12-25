@@ -32,6 +32,8 @@ starts device authorization needs `private_key_jwt` and the device-code grant in
 its metadata. A host's login
 accepts any World ID account unless its metadata lists `default_acr_values` with
 classes from [Accepted accounts](/agent-pass/step-up#accepted-accounts).
+Its metadata can also set `id_token_signed_response_alg` to `ML-DSA-65` for
+[post-quantum ID tokens](/agent-pass/id-tokens-and-identity#post-quantum-id-tokens).
 
 World IdP's profile differs from revision 06 in two ways: it accepts public hosts
 at the token exchange

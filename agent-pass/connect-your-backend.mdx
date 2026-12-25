@@ -194,8 +194,12 @@ Use your form encoder. For other methods, use the [registered client authenticat
 ## Validate the ID token {#validate-the-id-token}
 
 Use an OIDC library for [standard ID token validation](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation),
-with issuer `https://auth.world.org`, your client ID as audience, and RS256 signing keys
-from discovery's `jwks_uri`. Use bounded JWKS refresh and handle key overlap.
+with issuer `https://auth.world.org`, your client ID as audience, and signing keys from
+discovery's `jwks_uri`: RS256, or ML-DSA-65 if your client chose
+[post-quantum ID tokens](/agent-pass/id-tokens-and-identity#post-quantum-id-tokens).
+Use bounded JWKS refresh and handle key overlap.
+The JWKS also holds the ML-DSA-65 `AKP` key, so your library must skip key types
+it doesn't use; go-jose before v4.1.8 rejects the whole set instead.
 Validate a requested browser nonce; device tokens omit it.
 For required freshness and assurance, also enforce the
 [step-up policy](/agent-pass/step-up) against `auth_time`, `acr`, and `amr`.
