@@ -135,8 +135,8 @@ Both grant types require explicit XAA permission approval.
 Permissions belong to the exact host client ID, which for a CIMD host is its
 metadata URL. A new URL, even on the same hostname, is a new host, so hosts should
 keep it stable. Sessions using the same client ID share app permissions, and
-reconnecting preserves saved choices. Temporarily unavailable
-apps retain those choices while their authorization-server issuer stays unchanged.
+reconnecting preserves saved choices. Only the apps you change are affected.
+If you uncheck an app, it loses access even if it becomes unavailable before you save.
 
 ## Manage access {#manage-access}
 
