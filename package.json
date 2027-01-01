@@ -13,7 +13,7 @@
   "license": "MIT",
   "packageManager": "pnpm@10.13.1",
   "dependencies": {
-    "mint": "^4.3.55"
+    "mint": "^4.3.191"
   },
   "devDependencies": {
     "cspell": "^10.5.2"
